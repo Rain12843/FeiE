@@ -1,0 +1,27 @@
+# macOS and Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+*.xcresult/
+*.xcarchive/
+*.ipa
+*.app/
+
+# Local credentials and signing material
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+*.mobileprovision
+Secrets.xcconfig
+
+# Local books, recorded speech and diagnostics
+*.epub
+ReaderTests/Fixtures/AzureContinuitySample.cache
+ReaderTests/Fixtures/WiFi48kReplay.plist
+artifacts/
+*.log
