@@ -1,45 +1,57 @@
 # FeiE
 
-FeiE 是一款面向 iOS 和 macOS 的本地电子书阅读器，支持 **EPUB 和 TXT**。你可以按目录跳转、调整阅读样式，或接入 Azure Speech，让应用从当前阅读位置开始朗读并高亮正在播放的段落。
+FeiE is an **EPUB and TXT reader for iOS and macOS**. Import books from your device, customize the reading view, and pick up where you left off. With Azure Speech enabled, FeiE can read aloud from your current position and highlight each paragraph as you listen.
 
-## 阅读与听书
+## Reading and listening
 
-| 功能 | 使用方式 |
+| Feature | What you can do |
 | --- | --- |
-| 本地书架 | 导入本机书籍，保存阅读进度，下次打开时接着读。 |
-| EPUB 阅读 | 通过目录定位章节，保留书内图片和排版，跟随书内链接跳转。 |
-| TXT 阅读 | 自动识别常见文本编码，调整字号和阅读主题。 |
-| 语音朗读 | 试听音色、调整语速，利用预取和本地音频缓存减少等待。 |
-| iOS 播放控制 | 通过锁屏、控制中心和实时活动控制朗读。 |
-| macOS 全文搜索 | 在 EPUB 或 TXT 中搜索关键词，查看命中段落并跳转。双击正文可从段首朗读。 |
+| Local library | Import books and resume reading from your saved position. |
+| EPUB | Navigate by chapter, follow internal links, and view images in the publisher's layout. |
+| TXT | Open files in common text encodings with automatic encoding detection. Adjust the font size and theme. |
+| Read aloud | Preview voices and change the playback speed. FeiE prefetches and caches audio locally to reduce delays. |
+| iOS playback controls | Control playback from the Lock Screen, Control Center, and Live Activities. |
+| macOS full-text search | Search EPUB and TXT books, preview matching paragraphs, and jump to a result. Double-click a paragraph to start listening from its first line. |
 
-## 从源码运行
+## Build and run
 
-使用安装了 Xcode 的 Mac，在仓库根目录执行 `open Reader.xcodeproj`。本项目使用 Swift、SwiftUI、WebKit 和原生文本组件，开发环境为 Xcode 26.3。
+FeiE uses Swift, SwiftUI, WebKit, and native text components. The development environment is Xcode 26.3 on macOS.
 
-1. 等待 Xcode 通过 Swift Package Manager 下载 [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 和 [Microsoft Speech SDK](https://github.com/microsoft/speech-sdk-spm)。当前锁定版本分别为 0.9.20 和 1.53.0。
-2. 选择下表中的 Scheme 和运行设备，按 **⌘R** 启动。首次体验建议使用 Mac 或 iOS 18.5 及以上模拟器。
-3. 在书架中导入自己的 EPUB 或 TXT 文件。只阅读本地书籍时无需配置 Azure。
+1. From the repository root, run `open Reader.xcodeproj`.
+2. Wait for Swift Package Manager to resolve [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) (0.9.20) and the [Microsoft Speech SDK](https://github.com/microsoft/speech-sdk-spm) (1.53.0).
+3. Choose a scheme and destination below, then press **⌘R**. For a first run, use **My Mac** or an iOS 18.5 or later simulator.
+4. Import an EPUB or TXT file into the library. You can read local books without configuring Azure.
 
-| Scheme | 运行目标 | 部署版本 |
+| Scheme | Destination | Minimum OS versions |
 | --- | --- | --- |
-| `Reader` | iPhone 或 iPad | 主应用 iOS 17.6，实时活动扩展 iOS 18.5 |
-| `ReaderMac` | My Mac | macOS 15.0，测试目标 macOS 15.5 |
+| `Reader` | iPhone or iPad | iOS 17.6 for the app, iOS 18.5 for the Live Activity extension |
+| `ReaderMac` | My Mac | macOS 15.0 for the app, macOS 15.5 for the test targets |
 
-**真机签名** 需要在 Signing & Capabilities 中选择自己的开发团队，修改应用及扩展的 Bundle Identifier。iOS 主应用与扩展须使用相同的 App Group，并同步更新 [ReaderLiveActivityCoverStore.swift](Reader/ReaderLiveActivityCoverStore.swift) 中的 `appGroupIdentifier`。
+### Signing for a physical device
 
-## 配置朗读
+In **Signing & Capabilities**, select your development team and assign unique bundle identifiers to the app and extension. Use the same App Group for the iOS app and its extension. Update `appGroupIdentifier` in [ReaderLiveActivityCoverStore.swift](Reader/ReaderLiveActivityCoverStore.swift) to match.
 
-在应用的 Azure 设置中填写 Speech 资源的密钥和对应区域，选择音色并试听。若试听失败，先核对资源区域与密钥是否匹配，再检查网络。
+## Set up Azure Speech
 
-**隐私与费用**　密钥保存在本机钥匙串。在线合成会把待朗读文本发送给 Microsoft Azure，预取也可能提前发送后续段落。请求可能产生费用，请根据资源用量和书籍内容决定是否启用。
+Open the app's Azure settings and enter the key and region for your Azure Speech resource. Select a voice and play a preview. If the preview fails, check that the key and region belong to the same resource, then check your network connection.
 
-## 测试与目录
+**Privacy and costs** — FeiE stores your key in the device's Keychain. When you use online narration, FeiE sends text to Microsoft Azure for speech synthesis. Prefetching may send upcoming paragraphs before you hear them. Consider the sensitivity of the text and any Azure usage charges before enabling narration.
 
-在 Xcode 中选择对应的 Scheme，按 **⌘U** 运行测试。测试涵盖 EPUB 解析与定位、文本编码、朗读缓存及播放连续性。
+## Run tests
 
-- [Reader](Reader) 和 [ReaderLiveActivityWidget](ReaderLiveActivityWidget) 包含 iOS 应用与实时活动扩展。
-- [ReaderMac](ReaderMac) 包含 macOS 书架、阅读界面、搜索和朗读模块。
-- [ReaderTests](ReaderTests) 与 [ReaderMacTests](ReaderMacTests) 包含单元和集成测试。界面测试位于 [ReaderUITests](ReaderUITests) 与 [ReaderMacUITests](ReaderMacUITests)。
+Select the appropriate scheme in Xcode and press **⌘U**. Tests cover EPUB parsing and navigation, text encoding, speech caching, and playback continuity.
 
-公开仓库不包含个人书库或录制的语音样本。实书测试可通过环境变量 `READER_EPUB_FIXTURES` 指定样本目录，具体文件名见对应测试。音频回放测试从 `ReaderTests/Fixtures/` 读取 `AzureContinuitySample.cache` 和 `WiFi48kReplay.plist`。缺少对应样本时，相关测试会跳过。
+The public repository excludes personal books and recorded speech samples. Tests that depend on missing samples are skipped.
+
+- **EPUB tests** — Set `READER_EPUB_FIXTURES` to the directory containing your sample books. See the individual tests for the expected filenames.
+- **Audio replay tests** — Place `AzureContinuitySample.cache` and `WiFi48kReplay.plist` in `ReaderTests/Fixtures/`.
+
+## Project structure
+
+| Directory | Contents |
+| --- | --- |
+| [Reader](Reader) | iOS app |
+| [ReaderLiveActivityWidget](ReaderLiveActivityWidget) | iOS Live Activity extension |
+| [ReaderMac](ReaderMac) | macOS library, reading view, search, and narration |
+| [ReaderTests](ReaderTests) and [ReaderMacTests](ReaderMacTests) | Unit and integration tests |
+| [ReaderUITests](ReaderUITests) and [ReaderMacUITests](ReaderMacUITests) | UI tests |
